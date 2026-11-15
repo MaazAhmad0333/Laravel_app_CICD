@@ -40,7 +40,7 @@ jobs:
           RESPONSE=$(curl -s -L -f "https://${{ secrets.APP_DOMAIN }}/health")
           echo "Health response: $RESPONSE"
           STATUS=$(echo "$RESPONSE" | jq -r '.status')
-          if [ "$STATUS" = "OK" ]; then
+          if [ "$STATUS" = "ok" ]; then
             echo "Health check Passed!"
           else 
             echo "Health check failed!"
