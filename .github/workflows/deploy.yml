@@ -37,9 +37,12 @@ jobs:
 
       - name: Verify Health Check on Domain
         run: |
-          RESPONSE=$(curl -s -L -f "https://${{ secrets.APP_DOMAIN }}/health" | tr -d '[:space:]')
+          RESPONSE=$(curl -s -L -f "https://${{ secrets.APP_DOMAIN }}/health")
           echo "Health response: $RESPONSE"
-          if [ "$RESPONSE" != "OK" ]; then
+          STATUS=$(echo "$RESPONSE" | jq -r '.status')
+          if [ "$STATUS" = "OK" ]; then
+            echo "Health check Passed!"
+          else 
             echo "Health check failed!"
             exit 1
           fi
