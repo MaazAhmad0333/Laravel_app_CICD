@@ -33,7 +33,7 @@ jobs:
             php artisan route:cache
             php artisan view:cache
 
-            sudo chown -R www-data:www-data storage bootstrap/cache
+            sudo chown -R ubuntu:www-data storage bootstrap/cache
 
       - name: Verify Health Check on Domain
         run: |
