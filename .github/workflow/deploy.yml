@@ -1,0 +1,45 @@
+name: Deploy Laravel to app-vm
+
+on:
+  push:
+    branches: [ "main" ]
+  workflow_dispatch:
+
+concurrency:
+  group: production-deployment
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Deploy via SSH to app-vm
+        uses: appleboy/ssh-action@v1.0.3
+        with:
+          host: ${{ secrets.VM_HOST }}
+          username: ${{ secrets.VM_USER }}
+          key: ${{ secrets.VM_SSH_KEY }}
+          script: |
+            set -e
+            cd /var/www/mylaravel-app
+
+            git fetch origin main
+            git reset --hard origin/main
+
+            composer install --no-dev --optimize-autoloader --no-interaction
+            php artisan migrate --force
+            php artisan optimize:clear
+            php artisan config:cache
+            php artisan route:cache
+            php artisan view:cache
+
+            sudo chown -R www-data:www-data storage bootstrap/cache
+
+      - name: Verify Health Check on Domain
+        run: |
+          RESPONSE=$(curl -s -L -f "https://${{ secrets.APP_DOMAIN }}/health" | tr -d '[:space:]')
+          echo "Health response: $RESPONSE"
+          if [ "$RESPONSE" != "OK" ]; then
+            echo "Health check failed!"
+            exit 1
+          fi
